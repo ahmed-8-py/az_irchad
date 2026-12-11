@@ -1,562 +1,174 @@
-let scrlup = document.getElementById("scrl");
-onscroll = function() {
-    // إظهار زر التمرير إلى الأعلى عندما يتم التمرير لأسفل الصفحة
-    if (window.scrollY > 400) {
-        scrlup.style.display = "block";
-              
-
-    } else {
-        scrlup.style.display = "none";
-    }
-}
+// =====================================================
+//  الإعدادات العامة
+// =====================================================
+const SKIP_SHEET = "Worksheet";      // الشيت الافتراضي الفارغ
+const OUTPUT_PREFIX = "AZ";            // بادئة اسم الملف المُصدَّر ("" = نفس الاسم الأصلي تماماً)
+const FIRST_GRADE_COL = 5;           // العمود E (ترقيم يبدأ من 1)
+const HEADER_ROW = 8;                // سطر الترويسة (ترقيم يبدأ من 1)
+const FIRST_STUDENT_ROW = 9;         // أول سطر للتلاميذ (ترقيم يبدأ من 1)
 
 
-    scrlup.onclick = function() {
-    // التمرير إلى أعلى الصفحة
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth" // تمرير ناعم بدلاً من القفز المفاجئ
-    });
+// =====================================================
+//  زر الانتقال إلى الأعلى
+// =====================================================
+const scrlup = document.getElementById("scrl");
 
-   
-}
+window.onscroll = function () {
+    scrlup.style.display = window.scrollY > 400 ? "block" : "none";
+};
 
-
-
-
-//-------------------------------------------------
+scrlup.onclick = function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 
-
-
-let container_irchad = document.getElementById("container_irchad");
+// =====================================================
+//  إظهار / إخفاء الإرشادات
+// =====================================================
+const container_irchad = document.getElementById("container_irchad");
 container_irchad.style.display = "none";
-function hide_irchad() {
 
-    let btn_irchad = document.getElementById("hide_irchad");
+function hide_irchad() {
+    const btn = document.getElementById("hide_irchad");
 
     if (container_irchad.style.display === "none") {
-
         container_irchad.style.display = "block";
-        btn_irchad.innerHTML = "اخفاء الإرشادات";
-
+        btn.innerHTML = "اخفاء الإرشادات";
     } else {
-
         container_irchad.style.display = "none";
-        btn_irchad.innerHTML = "اظهار الإرشادات";
+        btn.innerHTML = "اظهار الإرشادات";
     }
 }
 
 
-// -------- save notes --------
-
-
-let datatable_arabic =
-JSON.parse(localStorage.getItem("datatable_arabic")) || [];
-
-let datatable_french =
-JSON.parse(localStorage.getItem("datatable_french")) || [];
-
-let datatable_english =
-JSON.parse(localStorage.getItem("datatable_english")) || [];
-
-let datatable_spanish =
-JSON.parse(localStorage.getItem("datatable_spanish")) || [];
-
-
-show_data();
-
-
+// =====================================================
+//  حفظ الإرشادات والتقديرات (localStorage)
+// =====================================================
 function get_storage_name() {
     return "datatable_" + document.getElementById("choose_langue").value;
 }
 
-    let irchadat = document.querySelectorAll(".irchadat_input");
-    let takdirat = document.querySelectorAll(".takdirat_input");
-
-    let min = document.querySelectorAll(".moyenne_min");
-    let max = document.querySelectorAll(".moyenne_max");
+const irchadat_inputs = document.querySelectorAll(".irchadat_input");
+const takdirat_inputs = document.querySelectorAll(".takdirat_input");
+const min_inputs = document.querySelectorAll(".moyenne_min");
+const max_inputs = document.querySelectorAll(".moyenne_max");
 
 function save_notes() {
+    const datatable = [];
 
-    let storage_name = get_storage_name();
-
-    let datatable = [];
-
-
-
-
-    for (let i = 0; i < irchadat.length; i++) {
-
-        let table = {
-            irchadat: irchadat[i].value,
-            takdirat: takdirat[i].value,
-            min: min[i].value,
-            max: max[i].value
-        };
-
-        datatable.push(table);
+    for (let i = 0; i < irchadat_inputs.length; i++) {
+        datatable.push({
+            irchadat: irchadat_inputs[i].value,
+            takdirat: takdirat_inputs[i].value,
+            min: min_inputs[i].value,
+            max: max_inputs[i].value
+        });
     }
 
-    localStorage.setItem(storage_name, JSON.stringify(datatable));
-
-    
+    localStorage.setItem(get_storage_name(), JSON.stringify(datatable));
 }
-
-
-
 
 function show_data() {
+    const data = JSON.parse(localStorage.getItem(get_storage_name())) || [];
 
-    let storage_name = get_storage_name();
-
-    let data = JSON.parse(localStorage.getItem(storage_name)) || [];
-
-    let irchadat = document.querySelectorAll(".irchadat_input");
-    let takdirat = document.querySelectorAll(".takdirat_input");
-
-    let min = document.querySelectorAll(".moyenne_min");
-    let max = document.querySelectorAll(".moyenne_max");
-
-
-    for (let i = 0; i < data.length; i++) {
-
-        irchadat[i].value = data[i].irchadat;
-        takdirat[i].value = data[i].takdirat;
-
-        min[i].value = data[i].min;
-        max[i].value = data[i].max;
+    // يُعاد ملء كل الحقول (وتُفرَّغ إذا لم توجد بيانات محفوظة للغة المختارة)
+    for (let i = 0; i < irchadat_inputs.length; i++) {
+        const d = data[i] || {};
+        irchadat_inputs[i].value = d.irchadat ?? "";
+        takdirat_inputs[i].value = d.takdirat ?? "";
+        min_inputs[i].value = d.min ?? "";
+        max_inputs[i].value = d.max ?? "";
     }
 }
-
-// ---------select_langue-----------------
-
 
 function select_langue() {
     show_data();
 }
 
+show_data();
 
 
+// =====================================================
+//  دوال مشتركة بين الاستيراد والتصدير
+//  (نفس الحساب ونفس القراءة في الحالتين)
+// =====================================================
 
-
-
-// ------------------ import exel ------------------
-
-
-
-
-
-
-let tbody_excel = document.getElementById("tbody_excel");
-
-let thead_excel  = document.getElementById("thead_excel");
-
-
-let excelFile = document.getElementById("excelFile");
-let uploadIcon = document.getElementById("uploadIcon");
-
-// عند الضغط على الايقونة يفتح اختيار الملف
-uploadIcon.onclick = function () {
-    excelFile.click();
-};
-
-
-let workbook;
-
-let all_sheets = document.getElementById("all_sheets");
-
-// عند اختيار ملف Excel
-excelFile.addEventListener("change", function (e) {
-
-    let file = e.target.files[0];
-  // اسم الملف
-    let fileName = file.name;
-
-    document.getElementById("file_name").innerHTML = file.name;
-
-    let reader = new FileReader();
-
-    reader.onload = function (event) {
-
-        let data = new Uint8Array(event.target.result);
-
-        workbook = XLSX.read(data, { type: "array" });
-
-        // حذف المحتوى القديم
-        all_sheets.innerHTML = "";
-      
-
-
-// إنشاء جدول الأخطاء أولا
-let errorDiv = document.createElement("div");
-errorDiv.id = "errorDiv";
-errorDiv.innerHTML = `
-    <h2 >
-        جدول الأخطاء
-    </h2>
-
-    <table >
-        <thead>
-            <tr>
-                <td>القيمة</td>
-                <td>نوع الخطأ</td>
-                <td>الفوج التربوي</td>
-                <td>التلميذ</td>
-            </tr>
-        </thead>
-
-        <tbody id="tbody_false"></tbody>
-    </table>
-`;
-
-all_sheets.appendChild(errorDiv);
-
-// إعادة ربط tbody_false
-let tbody_false = document.getElementById("tbody_false");
-
- let errorCount = 0;
-
-
-
-        // المرور على جميع الشيتات
-        workbook.SheetNames.forEach(sheetName => {
-
-
-    // تجاهل الشيت الفارغ الافتراضي
-    if (sheetName === "Worksheet") {
-        return;
+// نص الخلية بأمان (يتعامل مع null و rich text والمعادلات)
+function cell_text(v) {
+    if (v === null || v === undefined) return "";
+    if (typeof v === "object") {
+        if (Array.isArray(v.richText)) return v.richText.map(t => t.text).join("").trim();
+        if ("result" in v) return cell_text(v.result);
+        if (v instanceof Date) return v.toISOString();
+        return "";
     }
-        
-        
-            // جلب الشيت
-
-            let worksheet = workbook.Sheets[sheetName];
-
-            let jsonData = XLSX.utils.sheet_to_json(worksheet, {
-                header: 1 , blankrows: true
-            });
-
-
-            let headers = jsonData[7];
-            let kism_shit = jsonData[4];
-            // تحويل السطر إلى نص
-            let text = kism_shit.join(" ");
-            // استخراج ما بعد "الفوج التربوي :"
-            let el_fawj = text.split("الفوج التربوي :")[1];
-
-        
-            // إنشاء div للشيت
-            let sheetDiv = document.createElement("div");
-            sheetDiv.id = "sheetdive";
-           
-
-            // عنوان الشيت
-            let title = document.createElement("h2");
-            title.id = "title_sheet";
-            title.textContent = el_fawj;
-           
-
-            // جدول النتائج
-            let table = document.createElement("table");
-            table.id = "table_sheet_all";
-           
-
-            let thead = document.createElement("thead");
-            let tbody = document.createElement("tbody");
-
-
-
-            if ( headers.length == 9) {
-            thead.innerHTML = `
-                <tr>
-                    <td>الارشادات</td>
-                    <td>التقديرات</td>
-                    <td>المعدل</td>
-                    <td>الاختبار /20</td>
-                    <td>معدل الفروض /20</td>
-                    
-                    <td>التقييم المستمر /20</td>
-                    <td>الاسم</td>
-                    <td>اللقب</td>  
-                </tr>
-            `;
-            }
-            
-
-            
-            if ( headers.length == 10) {
-            thead.innerHTML = `
-                <tr>
-                    <td>الارشادات</td>
-                    <td>التقديرات</td>
-                    <td>المعدل</td>
-                    <td>الاختبار /20</td>
-                    <td>معدل الفروض /20</td>
-                    <td>أعمال تطبيقية او تعبير شفوي  /20</td>
-                    <td>التقييم المستمر /20</td>
-                    <td>الاسم</td>
-                    <td>اللقب</td>  
-                </tr>
-            `;
-            }
-            
-
-              
-            if ( headers.length == 7) {
-            thead.innerHTML = `
-                <tr>
-                    
-                    <td>تثمين المطالعة او المشاريع</td>
-                    
-                    <td>الاسم</td>
-                    <td>اللقب</td>  
-                </tr>
-            `;
-            }
-          
-
-            // المرور على الصفوف
-            for (let rowa = 8; rowa < jsonData.length; rowa++) {
-
-                let k = jsonData[rowa];
-               
-
-                if ( headers.length == 9) {
-
-                    
-            for (let col = 4; col < 7; col++) {
-
-                 let cellValue = jsonData[rowa][col];
-
-                // التحقق من أن القيمة ليست نصية وأنها أكبر من 20
-                if (cellValue > 20 || typeof cellValue !== "number" || cellValue == "0" || cellValue == "معفى") {
-
-
-                 
-                        let value = (cellValue === undefined || cellValue === null || cellValue === "")? "قيمة فارغة": cellValue;
-                        errorCount ++;
-                    tbody_false.innerHTML += `
-                        <tr>             
-                            <td> ${value}</td>
-                            <td> ${headers[col]}</td>
-                            <td> ${el_fawj}</td>
-                            <td> ${jsonData [rowa] [1] + " " + jsonData [rowa] [2]}</td>
-                        </tr>
-                    `;
-
-
-                }
-       
-       
-       
-
-       
-            }
-
-
-                let moyenne = (
-                    (Number(k[4]) +
-                    Number(k[5]) +
-                    (Number(k[6]) * 2)) / 4
-                );
-
-                let moyenne_a = isNaN(moyenne)
-                    ? "لا يمكن"
-                    : moyenne.toFixed(2);
-
-                let result = get_takdir_irchad(moyenne);
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${result.irchadat}</td>
-                        <td>${result.takdirat}</td>
-                        <td>${moyenne_a}</td>
-                        <td>${k[6] ?? ""}</td>
-                        <td>${k[5] ?? ""}</td>
-                        
-                        <td>${k[4] ?? ""}</td>
-                        <td>${k[2] ?? ""}</td>
-                        <td>${k[1] ?? ""}</td>            
-                    </tr>
-                `;
-            }
-
-
-            // +++++++++++++++++++++++++++++++++++++++++++++
-
-        
-
-                if ( headers.length == 10) {
-
-                    
-            for (let col = 4; col < 8; col++) {
-
-                 let cellValue = jsonData[rowa][col];
-
-                // التحقق من أن القيمة ليست نصية وأنها أكبر من 20
-                if (cellValue > 20 || typeof cellValue !== "number" || cellValue == "0" || cellValue == "معفى") {
-
-
-                 
-                        let value = (cellValue === undefined || cellValue === null || cellValue === "")? "قيمة فارغة": cellValue;
-                        errorCount ++;
-                    tbody_false.innerHTML += `
-                        <tr>             
-                            <td> ${value}</td>
-                            <td> ${headers[col]}</td>
-                            <td> ${el_fawj}</td>
-                            <td> ${jsonData [rowa] [1] + " " + jsonData [rowa] [2]}</td>
-                        </tr>
-                    `;
-
-
-                }
-       
-       
-       
-
-       
-            }
-
-
-                let moyenne = (
-                    (Number(k[4]) +
-                    Number(k[5]) +
-                    Number(k[6]) +
-                    (Number(k[7]) * 2)) / 5
-                );
-
-                let moyenne_a = isNaN(moyenne)
-                    ? "لا يمكن"
-                    : moyenne.toFixed(2);
-
-                let result = get_takdir_irchad(moyenne);
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${result.irchadat}</td>
-                        <td>${result.takdirat}</td>
-                        <td>${moyenne_a}</td>
-                        <td>${k[7] ?? ""}</td>
-                        <td>${k[6] ?? ""}</td>
-                        <td>${k[5] ?? ""}</td>
-                        <td>${k[4] ?? ""}</td>
-                        <td>${k[2] ?? ""}</td>
-                        <td>${k[1] ?? ""}</td>            
-                    </tr>
-                `;
-            }
-
-
-
-            // +++++++++++++++++++++++++++++++++++++++++++++
-
-
-
-                if ( headers.length == 7) {
-
-                    
-            for (let col = 4; col < 5; col++) {
-
-                 let cellValue = jsonData[rowa][col];
-
-                // التحقق من أن القيمة ليست نصية وأنها أكبر من 20
-                if (cellValue > 20 || typeof cellValue !== "number" || cellValue == "0" || cellValue == "معفى") {
-
-
-                 
-                        let value = (cellValue === undefined || cellValue === null || cellValue === "")? "قيمة فارغة": cellValue;
-                        errorCount ++;
-                    tbody_false.innerHTML += `
-                        <tr>             
-                            <td> ${value}</td>
-                            <td> ${headers[col]}</td>
-                            <td> ${el_fawj}</td>
-                            <td> ${jsonData [rowa] [1] + " " + jsonData [rowa] [2]}</td>
-                        </tr>
-                    `;
-
-
-                }
-       
-       
-       
-
-       
-            }
-
-
-                tbody.innerHTML += `
-                    <tr>
-                        
-                        <td>${k[4] ?? ""}</td>
-                        <td>${k[2] ?? ""}</td>
-                        <td>${k[1] ?? ""}</td>            
-                    </tr>
-                `;
-            }
-
-
-
-
-            // +++++++++++++++++++++++++++++++++++++++++++++
+    return String(v).trim();
 }
 
-
-       
-            table.appendChild(thead);
-            table.appendChild(tbody);
-
-            sheetDiv.appendChild(title);
-            sheetDiv.appendChild(table);
-
-            all_sheets.appendChild(sheetDiv);
-
-            
-        });
-       
-if (errorCount ===0) {
-                        tbody_false.innerHTML += `
-                        <tr>             
-                            <td>/</td>
-                            <td>/</td>
-                            <td>/</td>
-                            <td>/</td>
-                        </tr>
-                    `;
-    
+// تحويل قيمة الخلية إلى رقم؛ أي شيء غير رقمي أو فارغ => NaN
+function to_num(v) {
+    if (v === null || v === undefined) return NaN;
+    if (typeof v === "object") {
+        if ("result" in v) return to_num(v.result);   // خلية معادلة في ExcelJS
+        return NaN;
+    }
+    if (typeof v === "number") return v;
+    const s = String(v).trim().replace(",", ".");
+    if (s === "") return NaN;
+    return Number(s);
 }
 
-    };
+// عدد الأعمدة = رقم آخر عمود غير فارغ في الترويسة
+function count_header_cols_from_array(arr) {
+    let count = 0;
+    (arr || []).forEach((v, i) => {
+        if (cell_text(v) !== "") count = i + 1;
+    });
+    return count;
+}
 
-     reader.readAsArrayBuffer(file);
+// نوع الشيت: عدد نقاط الحساب (3 أو 4) / 0 = مطالعة ومشاريع / -1 = غير معروف
+function sheet_kind(headerCount) {
+    if (headerCount === 9) return 3;
+    if (headerCount === 10) return 4;
+    if (headerCount === 7) return 0;
+    return -1;
+}
 
+// المعدل: مجموع النقاط مع مضاعفة آخر نقطة (الاختبار) ثم القسمة على (العدد + 1)
+// يُقرَّب إلى رقمين بعد الفاصلة، ونفس القيمة المقرَّبة تُستعمل للبحث عن التقدير
+function calc_moyenne(grades) {
+    if (grades.some(g => isNaN(g))) return NaN;
 
-     
+    let sum = 0;
+    grades.forEach((g, i) => {
+        sum += (i === grades.length - 1) ? g * 2 : g;
+    });
 
-});
+    return Number((sum / (grades.length + 1)).toFixed(2));
+}
 
-
-
+// البحث عن التقدير والإرشاد حسب المعدل
 function get_takdir_irchad(moyenne) {
-
-    let storage_name = get_storage_name();
-
-    let data = JSON.parse(localStorage.getItem(storage_name)) || [];
-
     moyenne = Number(moyenne);
 
+    if (isNaN(moyenne)) {
+        return { takdirat: "/", irchadat: "/" };
+    }
+
+    const data = JSON.parse(localStorage.getItem(get_storage_name())) || [];
+
     for (let i = 0; i < data.length; i++) {
+
+        // تجاهل الأسطر التي لم يُدخل فيها مجال
+        if (String(data[i].min).trim() === "" || String(data[i].max).trim() === "") continue;
 
         let min = Number(data[i].min);
         let max = Number(data[i].max);
 
-        // تصحيح تلقائي إذا كانت القيم معكوسة
-        if (min > max) {
-            [min, max] = [max, min];
-        }
+        if (min > max) [min, max] = [max, min];
 
         if (moyenne >= min && moyenne <= max) {
-
             return {
                 takdirat: data[i].takdirat,
                 irchadat: data[i].irchadat
@@ -564,155 +176,412 @@ function get_takdir_irchad(moyenne) {
         }
     }
 
-    return {
-        takdirat: "/",
-        irchadat: "/"
-    };
+    return { takdirat: "/", irchadat: "/" };
+}
+
+function esc(v) {
+    return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 }
 
 
+// =====================================================
+//  استيراد ملف Excel (للعرض والمراجعة فقط)
+// =====================================================
+const excelFile = document.getElementById("excelFile");
+const uploadIcon = document.getElementById("uploadIcon");
+const all_sheets = document.getElementById("all_sheets");
+
+uploadIcon.onclick = function () {
+    excelFile.click();
+};
+
+const THEAD_3 = `
+    <tr>
+        <td>الارشادات</td>
+        <td>التقديرات</td>
+        <td>المعدل</td>
+        <td>الاختبار /20</td>
+        <td>معدل الفروض /20</td>
+        <td>التقييم المستمر /20</td>
+        <td>الاسم</td>
+        <td>اللقب</td>
+    </tr>`;
+
+const THEAD_4 = `
+    <tr>
+        <td>الارشادات</td>
+        <td>التقديرات</td>
+        <td>المعدل</td>
+        <td>الاختبار /20</td>
+        <td>معدل الفروض /20</td>
+        <td>أعمال تطبيقية او تعبير شفوي  /20</td>
+        <td>التقييم المستمر /20</td>
+        <td>الاسم</td>
+        <td>اللقب</td>
+    </tr>`;
+
+const THEAD_7 = `
+    <tr>
+        <td>تثمين المطالعة او المشاريع</td>
+        <td>الاسم</td>
+        <td>اللقب</td>
+    </tr>`;
+
+excelFile.addEventListener("change", function (e) {
+
+    const file = e.target.files[0];
+    if (!file) return;
+
+    document.getElementById("file_name").textContent = file.name;
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+
+        all_sheets.innerHTML = "";
+
+        // ---------- جدول الأخطاء ----------
+        const errorDiv = document.createElement("div");
+        errorDiv.id = "errorDiv";
+        errorDiv.innerHTML = `
+            <h2>جدول الأخطاء</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <td>القيمة</td>
+                        <td>نوع الخطأ</td>
+                        <td>الفوج التربوي</td>
+                        <td>التلميذ</td>
+                    </tr>
+                </thead>
+                <tbody id="tbody_false"></tbody>
+            </table>
+        `;
+        all_sheets.appendChild(errorDiv);
+
+        const tbody_false = document.getElementById("tbody_false");
+        let errorCount = 0;
+
+        // ---------- المرور على جميع الشيتات ----------
+        workbook.SheetNames.forEach(sheetName => {
+
+            if (sheetName === SKIP_SHEET) return;
+
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: true });
+
+            const headers = rows[HEADER_ROW - 1] || [];
+            const headerCount = count_header_cols_from_array(headers);
+            const kind = sheet_kind(headerCount);
+
+            const infoText = (rows[4] || []).join(" ");
+            const el_fawj = (infoText.split("الفوج التربوي :")[1] || sheetName).trim();
+
+            const sheetDiv = document.createElement("div");
+            sheetDiv.id = "sheetdive";
+
+            const title = document.createElement("h2");
+            title.id = "title_sheet";
+            title.textContent = el_fawj;
+            sheetDiv.appendChild(title);
+
+            // هيكل غير معروف
+            if (kind === -1) {
+                const p = document.createElement("p");
+                p.textContent = "هيكل هذا الشيت غير معروف (عدد أعمدة الترويسة = " + headerCount + ")";
+                sheetDiv.appendChild(p);
+                all_sheets.appendChild(sheetDiv);
+                return;
+            }
+
+            const table = document.createElement("table");
+            table.id = "table_sheet_all";
+
+            const thead = document.createElement("thead");
+            const tbody = document.createElement("tbody");
+
+            thead.innerHTML = kind === 3 ? THEAD_3 : kind === 4 ? THEAD_4 : THEAD_7;
+
+            // أعمدة النقاط (ترقيم يبدأ من 0)
+            const gradeCols = [];
+            if (kind > 0) {
+                for (let c = 0; c < kind; c++) gradeCols.push(FIRST_GRADE_COL - 1 + c);
+            } else {
+                gradeCols.push(FIRST_GRADE_COL - 1);   // المطالعة: عمود واحد
+            }
+
+            // ---------- التلاميذ ----------
+            for (let r = FIRST_STUDENT_ROW - 1; r < rows.length; r++) {
+
+                const k = rows[r] || [];
+
+                // تجاهل الأسطر التي لا يوجد فيها تلميذ (فارغة أو تذييل)
+                if (cell_text(k[1]) === "" && cell_text(k[2]) === "") continue;
+
+                // ---- فحص الأخطاء ----
+                gradeCols.forEach(col => {
+                    const cellValue = k[col];
+
+                    if (cellValue > 20 || typeof cellValue !== "number" || cellValue == "0" || cellValue == "معفى") {
+
+                        const value = (cellValue === undefined || cellValue === null || cellValue === "")
+                            ? "قيمة فارغة" : cellValue;
+
+                        errorCount++;
+                        tbody_false.innerHTML += `
+                            <tr>
+                                <td>${esc(value)}</td>
+                                <td>${esc(headers[col])}</td>
+                                <td>${esc(el_fawj)}</td>
+                                <td>${esc(cell_text(k[1]) + " " + cell_text(k[2]))}</td>
+                            </tr>
+                        `;
+                    }
+                });
+
+                // ---- الصف المعروض ----
+                if (kind === 0) {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${esc(k[4] ?? "")}</td>
+                            <td>${esc(k[2] ?? "")}</td>
+                            <td>${esc(k[1] ?? "")}</td>
+                        </tr>
+                    `;
+                    continue;
+                }
+
+                const grades = gradeCols.map(col => to_num(k[col]));
+                const moyenne = calc_moyenne(grades);
+                const result = get_takdir_irchad(moyenne);
+                const moyenne_txt = isNaN(moyenne) ? "لا يمكن" : moyenne.toFixed(2);
+
+                // الترتيب في العرض: الاختبار ثم الفروض ... ثم التقييم المستمر
+                const shown = [...gradeCols].reverse().map(col => `<td>${esc(k[col] ?? "")}</td>`).join("");
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${esc(result.irchadat)}</td>
+                        <td>${esc(result.takdirat)}</td>
+                        <td>${moyenne_txt}</td>
+                        ${shown}
+                        <td>${esc(k[2] ?? "")}</td>
+                        <td>${esc(k[1] ?? "")}</td>
+                    </tr>
+                `;
+            }
+
+            table.appendChild(thead);
+            table.appendChild(tbody);
+            sheetDiv.appendChild(table);
+            all_sheets.appendChild(sheetDiv);
+        });
+
+        if (errorCount === 0) {
+            tbody_false.innerHTML += `
+                <tr>
+                    <td>/</td><td>/</td><td>/</td><td>/</td>
+                </tr>
+            `;
+        }
+    };
+
+    reader.readAsArrayBuffer(file);
+});
 
 
+// =====================================================
+//  تصدير Excel — تعديل مباشر على XML داخل ملف xlsx الأصلي
+//  لا يُعاد بناء الملف: تتغير فقط خلايا التقدير والإرشاد
+//  (+ إضافة النصوص الجديدة إلى sharedStrings)، وكل ما عدا ذلك
+//  (حماية الشيت، اتجاه RTL، الأنماط، العرض...) يبقى كما هو.
+// =====================================================
 
+const REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+function xml_escape(v) {
+    return String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
 
+// رقم العمود (1 = A) إلى حرف
+function col_letter(n) {
+    let s = "";
+    while (n > 0) {
+        const m = (n - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        n = Math.floor((n - 1) / 26);
+    }
+    return s;
+}
 
+// خريطة: اسم الشيت => مسار ملف XML داخل الأرشيف
+async function map_sheet_paths(zip) {
+    const parser = new DOMParser();
 
+    const wbXml = await zip.file("xl/workbook.xml").async("string");
+    const relsXml = await zip.file("xl/_rels/workbook.xml.rels").async("string");
 
+    const wbDoc = parser.parseFromString(wbXml, "application/xml");
+    const relDoc = parser.parseFromString(relsXml, "application/xml");
 
+    const targets = {};
+    Array.from(relDoc.getElementsByTagName("Relationship")).forEach(r => {
+        targets[r.getAttribute("Id")] = r.getAttribute("Target");
+    });
 
+    const map = {};
+    Array.from(wbDoc.getElementsByTagName("sheet")).forEach(sh => {
+        const name = sh.getAttribute("name");
+        const rid = sh.getAttributeNS(REL_NS, "id") || sh.getAttribute("r:id");
+        let t = targets[rid];
+        if (!t) return;
+        t = t.startsWith("/") ? t.slice(1) : "xl/" + t;
+        map[name] = t;
+    });
 
+    return map;
+}
 
+// إدارة sharedStrings: إعادة استعمال النص إن وُجد، وإلا إضافته في النهاية
+function make_shared_strings(xml) {
+    const siList = xml.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || [];
+    const index = new Map();
+    siList.forEach((si, i) => { if (!index.has(si)) index.set(si, i); });
+
+    let added = "";
+    let uses = 0;
+
+    return {
+        get(text) {
+            const attr = text !== text.trim() ? ' xml:space="preserve"' : "";
+            const si = `<si><t${attr}>${xml_escape(text)}</t></si>`;
+            uses++;
+            if (index.has(si)) return index.get(si);
+            const i = index.size;
+            index.set(si, i);
+            added += si;
+            return i;
+        },
+        build() {
+            if (!added) return xml;
+            let out = xml.replace("</sst>", added + "</sst>");
+            out = out.replace(/uniqueCount="\d+"/, `uniqueCount="${index.size}"`);
+            out = out.replace(/(\scount=")(\d+)(")/, (m, a, n, b) => a + (Number(n) + uses) + b);
+            return out;
+        }
+    };
+}
+
+// وضع نص (فهرس sharedStrings) في خلية موجودة مع الحفاظ على نمطها
+function set_string_cell(xml, ref, idx) {
+    const make = attrs => {
+        attrs = attrs.replace(/\st="[^"]*"/, "");
+        return `<c r="${ref}"${attrs} t="s"><v>${idx}</v></c>`;
+    };
+
+    const selfClosing = new RegExp(`<c r="${ref}"([^>/]*)/>`);
+    if (selfClosing.test(xml)) return xml.replace(selfClosing, (m, a) => make(a));
+
+    const withBody = new RegExp(`<c r="${ref}"([^>]*)>[\\s\\S]*?</c>`);
+    if (withBody.test(xml)) return xml.replace(withBody, (m, a) => make(a));
+
+    return null;   // الخلية غير موجودة في الملف
+}
 
 async function export_excel() {
 
-    let file = excelFile.files[0];
-    let fileName = file.name;
-
-
-
+    const file = excelFile.files[0];
 
     if (!file) {
         alert("اختر ملف Excel");
         return;
     }
-    
-    let arrayBuffer = await file.arrayBuffer();
 
-    // فتح الملف الأصلي نفسه
-    let workbook = new ExcelJS.Workbook();
+    // حفظ ما في الحقول حالياً حتى لا تُستعمل قيم قديمة
+    save_notes();
 
-    await workbook.xlsx.load(arrayBuffer);
+    const buffer = await file.arrayBuffer();
 
-    // المرور على كل الشيتات
-    workbook.eachSheet((worksheet, sheetId) => {
+    // قراءة القيم بنفس مكتبة الاستيراد (قراءة فقط)
+    const readBook = XLSX.read(new Uint8Array(buffer), { type: "array" });
 
-        // تجاهل الشيت الفارغ
-        if (worksheet.name === "Worksheet") return;
+    // فتح الأرشيف الأصلي
+    const zip = await JSZip.loadAsync(buffer);
+    const sheetPaths = await map_sheet_paths(zip);
 
+    const sst = make_shared_strings(await zip.file("xl/sharedStrings.xml").async("string"));
 
-    let headersCount = worksheet.getRow(8).cellCount;
+    let filled = 0;
+    let missingCells = 0;
 
+    for (const sheetName of readBook.SheetNames) {
 
+        if (sheetName === SKIP_SHEET) continue;
 
-        // بداية التلاميذ
-        for (let row = 9; row <= worksheet.rowCount; row++) {
-//+++++++++++++++++++++++
+        const path = sheetPaths[sheetName];
+        if (!path || !zip.file(path)) continue;
 
-        if ( headersCount == 9) {
+        const rows = XLSX.utils.sheet_to_json(readBook.Sheets[sheetName], { header: 1, blankrows: true });
 
-            // القيم الأصلية
-            let cc = worksheet.getCell("E" + row).value;
-            let dd = worksheet.getCell("F" + row).value;
-            let ee = worksheet.getCell("G" + row).value;
+        // نوع الشيت بنفس طريقة الاستيراد
+        const kind = sheet_kind(count_header_cols_from_array(rows[HEADER_ROW - 1]));
+        if (!(kind > 0)) continue;
 
-            let moyenne = (
-                Number(cc) +
-                Number(dd) +
-                (Number(ee) * 2)
-            ) / 4;
+        // 3 نقاط: التقدير H والإرشاد I  |  4 نقاط: التقدير I والإرشاد J
+        const takdirRef = col_letter(FIRST_GRADE_COL + kind);
+        const irchadRef = col_letter(FIRST_GRADE_COL + kind + 1);
 
-            if (isNaN(moyenne)) continue;
+        let xml = await zip.file(path).async("string");
+        let changed = false;
 
-            moyenne = Number(moyenne.toFixed(2));
+        for (let r = FIRST_STUDENT_ROW - 1; r < rows.length; r++) {
 
-            let result = get_takdir_irchad(moyenne);
+            const k = rows[r] || [];
+            if (cell_text(k[1]) === "" && cell_text(k[2]) === "") continue;
 
-            // ======================
-            // الكتابة داخل الخلايا الأصلية
-            // ======================
+            const grades = [];
+            for (let c = 0; c < kind; c++) grades.push(to_num(k[FIRST_GRADE_COL - 1 + c]));
 
-           // worksheet.getCell("I" + row).value = moyenne;
+            const moyenne = calc_moyenne(grades);
+            if (isNaN(moyenne)) continue;   // نقطة ناقصة أو "معفى" => لا تغيير
 
-            worksheet.getCell("H" + row).value =
-                result.takdirat;
+            const result = get_takdir_irchad(moyenne);
+            const excelRow = r + 1;
 
-            worksheet.getCell("I" + row).value =
-                result.irchadat;
+            [[takdirRef, result.takdirat], [irchadRef, result.irchadat]].forEach(([ref, text]) => {
+                text = String(text ?? "");
+                if (text === "") return;
+
+                const updated = set_string_cell(xml, ref + excelRow, sst.get(text));
+                if (updated === null) { missingCells++; return; }
+                xml = updated;
+                changed = true;
+            });
+
+            filled++;
         }
 
-//====================
+        if (changed) zip.file(path, xml, { createFolders: false });
+    }
 
-        
-        if ( headersCount == 10) {
+    zip.file("xl/sharedStrings.xml", sst.build(), { createFolders: false });
 
-            // القيم الأصلية
-            let cc = worksheet.getCell("E" + row).value;
-            let dd = worksheet.getCell("F" + row).value;
-            let ee = worksheet.getCell("G" + row).value;
-            let ff = worksheet.getCell("H" + row).value;
-
-            let moyenne = (
-                Number(cc) +
-                Number(dd) +
-                Number(ee) +
-                (Number(ff) * 2)
-            ) / 5;
-
-            if (isNaN(moyenne)) continue;
-
-            moyenne = Number(moyenne.toFixed(2));
-
-            let result = get_takdir_irchad(moyenne);
-
-            // ======================
-            // الكتابة داخل الخلايا الأصلية
-            // ======================
-
-           
-
-            worksheet.getCell("I" + row).value =
-                result.takdirat;
-
-            worksheet.getCell("J" + row).value =
-                result.irchadat;
-        }
-
-//+++++++++++++++++++++++
-
-
-
-
-
-        }
-
-
-
+    const blob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     });
 
-    // إنشاء الملف النهائي
-    let buffer = await workbook.xlsx.writeBuffer();
-    
+    saveAs(blob, OUTPUT_PREFIX + file.name);
 
-    saveAs(
-        new Blob([buffer]),
-        "az" + `${fileName}`
-    );
+    alert("تمت تعبئة " + filled + " تلميذ" + (missingCells ? "\nتنبيه: " + missingCells + " خلية غير موجودة في الملف" : ""));
 }
-
-
-
-
-
-
-
